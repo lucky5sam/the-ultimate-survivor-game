@@ -33,6 +33,7 @@ import type { ContestantFull } from '../types/contestant'
 import PopularPlayersList, { type RosterShare } from '../components/PopularPlayersList.vue'
 import BaseModal from '../components/base/BaseModal.vue'
 import SpoilerBanner from '../components/SpoilerBanner.vue'
+import WinnerBanner from '../components/WinnerBanner.vue'
 import ChatThreadCard from '../components/ChatThreadCard.vue'
 import { useChatStore } from '../stores/chat'
 import parchmentUrl from '../assets/survivor_decor_parchment.svg'
@@ -103,6 +104,9 @@ const placeHistory = ref<PlacePoint[]>([])
 const projectedPlace = ref<PlacePoint | null>(null)
 // The lowest place that pays out; the chart draws the in-the-money line below it.
 const moneyCutoff = ref<number | null>(null)
+// Whether the viewer's place earns a payout (same rule as My Team and the
+// Leaderboard: a paid place, and the team has actually scored).
+const inMoney = ref(false)
 // Every contestant's points by episode, for the Player Scores table.
 const playerScores = ref<PlayerScoreRow[]>([])
 // The completed episodes (ascending) — the Player Scores columns.
@@ -257,6 +261,7 @@ function reset() {
   placeHistory.value = []
   projectedPlace.value = null
   moneyCutoff.value = null
+  inMoney.value = false
   playerScores.value = []
   scoreEpisodes.value = []
   contestantsById.value = {}
@@ -526,6 +531,7 @@ async function load() {
     const board = snapshots.current
     rows.value = board
     myRow.value = myUid ? (board.find((r) => r.ownerId === myUid) ?? null) : null
+    inMoney.value = !!myRow.value && myRow.value.totalPoints > 0 && paid.includes(myRow.value.rank)
 
     // The viewer's place after each completed episode, for the team card chart.
     const myTeamId = myRow.value?.teamId
@@ -676,6 +682,13 @@ onMounted(() => {
 <template>
   <div class="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
     <SpoilerBanner class="mb-6" />
+    <WinnerBanner
+      v-if="!loading && !errorMsg"
+      class="mb-6"
+      :rank="myRow?.rank ?? null"
+      :tied="myRow?.tied ?? false"
+      :in-money="inMoney"
+    />
     <h2 class="mb-6 text-2xl font-bold text-text-default">League Home</h2>
 
     <p v-if="errorMsg" class="mb-4 text-sm text-status-error">{{ errorMsg }}</p>

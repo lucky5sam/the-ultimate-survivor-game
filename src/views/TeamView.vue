@@ -42,6 +42,7 @@ import InviteBanner from '../components/InviteBanner.vue'
 import FireGlow from '../components/FireGlow.vue'
 import RulesModal from '../components/RulesModal.vue'
 import SpoilerBanner from '../components/SpoilerBanner.vue'
+import WinnerBanner from '../components/WinnerBanner.vue'
 
 type Season = {
   id: string
@@ -1132,6 +1133,8 @@ onUnmounted(() => {
         <div class="flex flex-col gap-4">
           <!-- Spoiler Protection card (only while the latest episode is hidden). -->
           <SpoilerBanner />
+          <!-- Congratulations card, once a completed season ends in the money. -->
+          <WinnerBanner :rank="myRank" :tied="myTied" :in-money="inMoney" />
 
           <!-- Team header — team avatar beside the team name (primary identity) -->
           <div class="flex items-center gap-3">
