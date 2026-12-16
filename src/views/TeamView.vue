@@ -188,6 +188,28 @@ const currentBountyPick = computed<BountyPick | null>(() => {
   return pickForEpisode(targetEpNum)
 })
 
+// The finale bounty pays out on the winner, not on who gets voted out, so the
+// pick modals need different wording for it.
+const bountyCopy = computed(() => {
+  const ep = nextUpcomingEpisode.value
+  if (ep?.is_finale) {
+    return {
+      title: 'Update Finale Bounty Pick',
+      subtitle:
+        'Choose who you think will win the season — for the finale, your bounty is on the winner, not who gets voted out.',
+      confirmTitle: 'Confirm Finale Bounty Pick',
+      confirmSubtitle: 'Set this contestant as your pick to win the season?',
+    }
+  }
+  return {
+    title: 'Update Bounty Pick',
+    subtitle:
+      'Choose who you think gets voted out next — only players still in the game are shown.',
+    confirmTitle: 'Confirm Bounty Pick',
+    confirmSubtitle: `Set this contestant as your bounty pick for Episode ${ep?.number}?`,
+  }
+})
+
 const allBountyPicks = ref<BountyPick[]>([])
 const changingBounty = ref(false)
 const confirmingBounty = ref(false)
@@ -1478,8 +1500,8 @@ onUnmounted(() => {
     <!-- Bounty pick modal -->
     <BaseModal
       :show="changingBounty"
-      title="Update Bounty Pick"
-      subtitle="Choose who you think gets voted out next — only players still in the game are shown."
+      :title="bountyCopy.title"
+      :subtitle="bountyCopy.subtitle"
       size="md"
       @close="changingBounty = false"
     >
@@ -1500,8 +1522,8 @@ onUnmounted(() => {
     <!-- Bounty confirmation -->
     <BaseModal
       :show="confirmingBounty"
-      title="Confirm Bounty Pick"
-      :subtitle="`Set this contestant as your bounty pick for Episode ${nextUpcomingEpisode?.number}?`"
+      :title="bountyCopy.confirmTitle"
+      :subtitle="bountyCopy.confirmSubtitle"
       :z-index="60"
       fire-glow
       @close="confirmingBounty = false"
